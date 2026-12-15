@@ -1,0 +1,6 @@
+{
+  "name": "ClauseGuard AI",
+  "description": "AI-powered contract, job offer letter, and legal agreement risk auditor with clause citations, plain-language breakdowns, and negotiation counter-terms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -261,7 +261,30 @@ export function runSecurityFirewall(
       redactedEntities: pii.redactedEntities,
       promptInjectionDetected: injectionAlerts.length > 0,
       injectionAlerts,
+      scanCoverage: 'text_scanned',
     },
+  };
+}
+
+/**
+ * Report for a document the Stage 1 guard could NOT inspect.
+ *
+ * PDF and image uploads are forwarded to the model as raw bytes, so the regex-based PII
+ * redaction and prompt-injection screening never see their contents. Returning an empty
+ * 'text_scanned' report here would tell the user "0 PII found, 0 injection alerts", which
+ * reads as a clean bill of health for a document that was never checked. This returns an
+ * explicitly unscanned report instead, so the UI can warn rather than reassure.
+ */
+export function buildUnscannedSecurityReport(
+  enablePiiRedaction = true
+): SecurityFirewallReport {
+  return {
+    piiRedactionEnabled: enablePiiRedaction,
+    totalPiiRedacted: 0,
+    redactedEntities: [],
+    promptInjectionDetected: false,
+    injectionAlerts: [],
+    scanCoverage: 'binary_unscanned',
   };
 }
 

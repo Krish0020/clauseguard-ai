@@ -50,6 +50,34 @@ export function GovernanceTracePanel({ audit }: GovernanceTracePanelProps) {
 
   return (
     <section aria-label="AI governance, security firewall and pipeline trace" className="space-y-6">
+      {/*
+        Honest coverage banner. PDF and image uploads bypass Stage 1 entirely: their bytes
+        go straight to the model, so nothing is redacted or screened. Without this banner a
+        user sees "0 PII redacted / 0 injection alerts" and reads it as a clean scan.
+      */}
+      {security?.scanCoverage === 'binary_unscanned' && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30"
+        >
+          <ShieldAlert
+            className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
+          <div>
+            <h3 className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+              Stage 1 did not scan this document
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-300/90">
+              It was uploaded as a PDF or image, so PII redaction and prompt-injection
+              screening never read its contents — those checks only run on text input. The
+              counters below are therefore zero because nothing was inspected, not because
+              the document is clean. Paste the text instead for a full Stage 1 scan.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 1. 3-Stage Agentic Orchestration Pipeline Trace */}
       <div className="rounded-2xl border border-stone-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#15181e]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

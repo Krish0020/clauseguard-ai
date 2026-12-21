@@ -14,6 +14,7 @@ import {
 } from './src/utils/riskEngine.ts';
 import {
   COMPLIANCE_JURISDICTIONS,
+  buildUnscannedSecurityReport,
   runSecurityFirewall,
   verifyClauseCitations,
 } from './src/utils/securityAndGovernance.ts';
@@ -227,7 +228,7 @@ async function startServer() {
       const stage1Start = performance.now();
       let rawTextForVerification: string | undefined;
       let textForModel: string | undefined;
-      let securityReport = runSecurityFirewall('', redactPii).securityReport;
+      let securityReport = buildUnscannedSecurityReport(redactPii);
 
       if (payload.fileData) {
         if (
@@ -248,19 +249,23 @@ async function startServer() {
       }
 
       const stage1Ms = Math.max(1, Math.round(performance.now() - stage1Start));
+      const isUnscanned = securityReport.scanCoverage === 'binary_unscanned';
       const stage1Trace: PipelineStageTrace = {
         stageNumber: 1,
         agentName: 'Security & PII Guard Agent',
-        status: securityReport.promptInjectionDetected ? 'warning' : 'completed',
+        status:
+          securityReport.promptInjectionDetected || isUnscanned ? 'warning' : 'completed',
         durationMs: stage1Ms,
-        summary: payload.fileData && !textForModel
-          ? 'Validated binary multimodal payload and applied untrusted-document prompt isolation.'
+        summary: isUnscanned
+          ? 'NOT SCANNED: this document was uploaded as a PDF or image, so its bytes are sent to the model as-is. PII redaction and prompt-injection screening only run on text input and did not inspect this file. Prompt isolation is applied at the instruction level only. Paste the text instead for a full Stage 1 scan.'
           : securityReport.promptInjectionDetected
             ? `Isolated ${securityReport.injectionAlerts.length} prompt-injection pattern(s) and masked ${securityReport.totalPiiRedacted} PII item(s).`
             : redactPii
               ? `Scanned document text; masked ${securityReport.totalPiiRedacted} PII item(s) with zero prompt-injection alerts.`
               : `Scanned document text (${securityReport.totalPiiRedacted} PII detected, masking disabled by user); zero injection alerts.`,
-        metrics: `${securityReport.totalPiiRedacted} PII · ${securityReport.injectionAlerts.length} Injection Alerts`,
+        metrics: isUnscanned
+          ? 'Binary upload · Stage 1 scan skipped'
+          : `${securityReport.totalPiiRedacted} PII · ${securityReport.injectionAlerts.length} Injection Alerts`,
       };
 
       // STAGE 2: Multimodal Risk Auditor Agent

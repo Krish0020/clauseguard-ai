@@ -48,12 +48,26 @@ export interface PromptInjectionAlert {
   mitigation: string;
 }
 
+/**
+ * How much of the submitted document the Stage 1 guard was actually able to inspect.
+ *
+ * 'text_scanned'     - the document reached the server as text, so PII redaction and
+ *                      prompt-injection screening ran over the full contents.
+ * 'binary_unscanned' - the document was uploaded as a PDF or image and is passed to the
+ *                      model as raw bytes. The guard cannot read those bytes, so NOTHING
+ *                      was redacted or screened. This must be surfaced to the user rather
+ *                      than reported as a clean scan.
+ */
+export type SecurityScanCoverage = 'text_scanned' | 'binary_unscanned';
+
 export interface SecurityFirewallReport {
   piiRedactionEnabled: boolean;
   totalPiiRedacted: number;
   redactedEntities: RedactedEntity[];
   promptInjectionDetected: boolean;
   injectionAlerts: PromptInjectionAlert[];
+  /** Whether Stage 1 could actually read the document. See SecurityScanCoverage. */
+  scanCoverage: SecurityScanCoverage;
 }
 
 export interface PipelineStageTrace {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { LegalDisclaimer } from './LegalDisclaimer';
 import {
   AlertCircle,
   AlertTriangle,
@@ -1315,6 +1316,8 @@ export function AuditReportWorkspace({
 
       {/* TAB 5: AI Governance, Privacy Firewall & 3-Stage Pipeline Trace */}
       {activeTab === 'governance' && <GovernanceTracePanel audit={audit} />}
+
+          <LegalDisclaimer />
         </div>
       )}
     </div>

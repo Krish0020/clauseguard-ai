@@ -1,4 +1,5 @@
 import { useMemo, useState, type PointerEvent } from 'react';
+import { LegalDisclaimer } from './LegalDisclaimer';
 import {
   AlertTriangle,
   ArrowDown,
@@ -613,6 +614,8 @@ export function SimpleReportView({
           </button>
         </div>
       </section>
+
+      <LegalDisclaimer />
     </div>
   );
 }
